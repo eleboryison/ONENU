@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0E172A" />
+      <stop offset="52%" stop-color="#0F46A8" />
+      <stop offset="100%" stop-color="#2563EB" />
+    </linearGradient>
+    <linearGradient id="rib" x1="12%" y1="12%" x2="88%" y2="88%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="65%" stop-color="#E0F2FE" />
+      <stop offset="100%" stop-color="#7DD3FC" />
+    </linearGradient>
+    <linearGradient id="glint" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#FFFFFF" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bg)" />
+  <path d="M32 12C20.954 12 12 20.954 12 32c0 6.135 2.765 11.624 7.118 15.291l6.115-6.115A11.35 11.35 0 0 1 20.6 32c0-6.296 5.104-11.4 11.4-11.4 3.235 0 6.156 1.349 8.234 3.514l6.08-6.08C42.687 14.31 37.614 12 32 12Z" fill="url(#rib)" />
+  <path d="M44.882 16.709 38.767 22.824A11.35 11.35 0 0 1 43.4 32c0 6.296-5.104 11.4-11.4 11.4-3.235 0-6.156-1.349-8.234-3.514l-6.08 6.08C21.313 49.69 26.386 52 32 52c11.046 0 20-8.954 20-20 0-6.135-2.765-11.624-7.118-15.291Z" fill="url(#glint)" opacity="0.92" />
+  <path d="M32 23.2c.65 4.45 4.35 8.15 8.8 8.8-4.45.65-8.15 4.35-8.8 8.8-.65-4.45-4.35-8.15-8.8-8.8 4.45-.65 8.15-4.35 8.8-8.8Z" fill="#FFFFFF" />
+</svg>

@@ -1,0 +1,622 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile and synced ONENU chat preferences.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name from Google Sign-In.",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User email address (private PII, owner-only).",
+          "maxLength": 254
+        },
+        "customInstructions": {
+          "type": "string",
+          "description": "Custom persona and tone instructions for ONENU.",
+          "maxLength": 2000
+        },
+        "defaultWebSearch": {
+          "type": "boolean",
+          "description": "Whether live web search starts enabled."
+        },
+        "enterToSend": {
+          "type": "boolean",
+          "description": "Whether pressing Enter sends messages."
+        },
+        "selectedProviderId": {
+          "type": "string",
+          "description": "Preferred active AI provider identifier.",
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "email",
+        "customInstructions",
+        "defaultWebSearch",
+        "enterToSend",
+        "selectedProviderId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatThread": {
+      "title": "ChatThread",
+      "description": "Synced conversation metadata owned by a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Conversation title.",
+          "maxLength": 120
+        },
+        "workspaceId": {
+          "type": "string",
+          "description": "Optional workspace identifier this conversation belongs to.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "mood": {
+          "type": "string",
+          "enum": ["companion", "brainstorm", "focus", "unwinding", "mentor"],
+          "description": "Remembered conversational mood and voice pacing for this thread."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the thread was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the thread was last updated."
+        }
+      },
+      "required": ["ownerId", "title", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Synced text message belonging to a user's chat thread.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "threadId": {
+          "type": "string",
+          "description": "Identifier of the parent thread.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant"],
+          "description": "Sender role."
+        },
+        "text": {
+          "type": "string",
+          "description": "Message text content (images stay local and are not stored in Firestore).",
+          "maxLength": 50000
+        },
+        "usedWeb": {
+          "type": "boolean",
+          "description": "Whether live web search was enabled for this turn."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the message was saved."
+        }
+      },
+      "required": ["ownerId", "threadId", "role", "text", "usedWeb", "createdAt"]
+    },
+    "Workspace": {
+      "title": "Workspace",
+      "description": "Dedicated context workspace grouping chats, files, and tailored instructions.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the workspace.",
+          "maxLength": 48
+        },
+        "instructions": {
+          "type": "string",
+          "description": "Optional extra instructions applied when this workspace is active.",
+          "maxLength": 2000
+        },
+        "brandPrimary": {
+          "type": "string",
+          "description": "Optional primary hex brand color (#RRGGBB) for slides and documents.",
+          "maxLength": 7,
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "brandAccent": {
+          "type": "string",
+          "description": "Optional accent hex brand color (#RRGGBB) for charts and callouts.",
+          "maxLength": 7,
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "brandFont": {
+          "type": "string",
+          "enum": ["Outfit", "DM Sans", "Playfair Display", "JetBrains Mono"],
+          "description": "Optional preferred typography pairing for workspace exports."
+        },
+        "brandTagline": {
+          "type": "string",
+          "description": "Optional short footer tagline or subtitle for exported documents and decks.",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the workspace was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the workspace was last updated."
+        }
+      },
+      "required": ["ownerId", "name", "instructions", "createdAt", "updatedAt"]
+    },
+    "PinnedMemory": {
+      "title": "PinnedMemory",
+      "description": "User-pinned factual memory item included across ONENU conversations.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fact": {
+          "type": "string",
+          "description": "Concise remembered fact or preference.",
+          "maxLength": 400
+        },
+        "workspaceId": {
+          "type": "string",
+          "description": "Workspace scope ('all' or a specific workspaceId).",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the memory was pinned."
+        }
+      },
+      "required": ["ownerId", "fact", "workspaceId", "createdAt"]
+    },
+    "DeviceHandoff": {
+      "title": "DeviceHandoff",
+      "description": "Cross-device handoff item sent from one signed-in device to another.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Short handoff title.",
+          "maxLength": 120
+        },
+        "prompt": {
+          "type": "string",
+          "description": "Text or prompt content to continue on the receiving device.",
+          "maxLength": 8000
+        },
+        "threadId": {
+          "type": "string",
+          "description": "Optional source thread identifier.",
+          "maxLength": 128
+        },
+        "sourceDevice": {
+          "type": "string",
+          "enum": ["desktop", "mobile", "tablet"],
+          "description": "Device type that sent the handoff."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "opened"],
+          "description": "Terminal status transitions pending -> opened."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the handoff was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the handoff was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "prompt",
+        "threadId",
+        "sourceDevice",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CreatorProfile": {
+      "title": "CreatorProfile",
+      "description": "Public creator identity and live portfolio summary for ONENU, writable strictly by the verified creator.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "description": "Creator full legal name.",
+          "maxLength": 120
+        },
+        "preferredName": {
+          "type": "string",
+          "description": "Preferred formal or warm name.",
+          "maxLength": 80
+        },
+        "headline": {
+          "type": "string",
+          "description": "Short professional headline.",
+          "maxLength": 180
+        },
+        "location": {
+          "type": "string",
+          "description": "Public city and district.",
+          "maxLength": 120
+        },
+        "institution": {
+          "type": "string",
+          "description": "Primary institution or organization.",
+          "maxLength": 200
+        },
+        "role": {
+          "type": "string",
+          "description": "Current primary role.",
+          "maxLength": 160
+        },
+        "bio": {
+          "type": "string",
+          "description": "Current biography and areas of focus.",
+          "maxLength": 3000
+        },
+        "projectsSummary": {
+          "type": "string",
+          "description": "Summary of software, research, writing, and analytics work.",
+          "maxLength": 3000
+        },
+        "githubUsername": {
+          "type": "string",
+          "description": "GitHub username for live repository and profile README sync.",
+          "maxLength": 39,
+          "pattern": "^[a-zA-Z0-9-]+$"
+        },
+        "websiteUrl": {
+          "type": "string",
+          "description": "Optional public website or profile link.",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the creator profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the creator profile was last updated."
+        }
+      },
+      "required": [
+        "fullName",
+        "preferredName",
+        "headline",
+        "location",
+        "institution",
+        "role",
+        "bio",
+        "projectsSummary",
+        "githubUsername",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudioItem": {
+      "title": "StudioItem",
+      "description": "Saved studio creation (Onenu Slides deck, Document Studio draft, Meeting Notes record, or Deep Research dossier) owned strictly by a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["slides", "document", "meeting", "research"],
+          "description": "Which ONENU studio produced this work item."
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of the saved work item.",
+          "maxLength": 180
+        },
+        "summary": {
+          "type": "string",
+          "description": "Short preview or summary snippet for history lists.",
+          "maxLength": 1000
+        },
+        "workspaceId": {
+          "type": "string",
+          "description": "Workspace scope identifier.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string", "maxLength": 32 },
+          "maxItems": 12,
+          "description": "Optional user tags for filtering inside the Studio Library."
+        },
+        "payload": {
+          "type": "object",
+          "description": "Native structured map containing the deck frames, document sections, meeting digest, or research dossier without base64 blobs."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the item was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the item was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "kind",
+        "title",
+        "summary",
+        "workspaceId",
+        "payload",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Reminder": {
+      "title": "Reminder",
+      "description": "Gentle personal check-in or follow-up created from meeting action items, voice notes, or chat.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Short reminder headline.",
+          "maxLength": 180
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional context note for the follow-up.",
+          "maxLength": 1000
+        },
+        "dueAtMs": {
+          "type": "number",
+          "description": "Target check-in timestamp in epoch milliseconds."
+        },
+        "sourceKind": {
+          "type": "string",
+          "enum": ["manual", "meeting", "voice", "chat"],
+          "description": "Where this reminder originated."
+        },
+        "sourceId": {
+          "type": "string",
+          "description": "Optional source item ID.",
+          "maxLength": 128
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "done"],
+          "description": "Current completion status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "note",
+        "dueAtMs",
+        "sourceKind",
+        "sourceId",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SharedItem": {
+      "title": "SharedItem",
+      "description": "Read-only public snapshot of a presentation, document, or research dossier shared via direct link (no PII stored).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the publishing user (used only for delete ownership checks).",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["slides", "document", "research"],
+          "description": "Studio item type."
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of the shared work.",
+          "maxLength": 180
+        },
+        "summary": {
+          "type": "string",
+          "description": "Short summary snippet.",
+          "maxLength": 1000
+        },
+        "payload": {
+          "type": "object",
+          "description": "Sanitized native snapshot of the shared presentation, document, or dossier."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when published."
+        }
+      },
+      "required": ["ownerId", "kind", "title", "summary", "payload", "createdAt"]
+    },
+    "WorkspaceTask": {
+      "title": "WorkspaceTask",
+      "description": "Project task checklist item scoped to a workspace and owned strictly by a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Actionable project task title.",
+          "maxLength": 180
+        },
+        "workspaceId": {
+          "type": "string",
+          "description": "Workspace identifier ('general' or custom workspaceId).",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "done": {
+          "type": "boolean",
+          "description": "Whether the project task is completed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": ["ownerId", "title", "workspaceId", "done", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/appConfig/creatorProfile": {
+      "schema": { "$ref": "#/entities/CreatorProfile" },
+      "description": "Public non-PII creator profile readable by verified users and editable strictly by the verified app creator."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and synced preferences; owner-only access."
+    },
+    "/users/{userId}/threads/{threadId}": {
+      "schema": { "$ref": "#/entities/ChatThread" },
+      "description": "Synced conversation threads belonging strictly to userId."
+    },
+    "/users/{userId}/threads/{threadId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Synced text messages belonging strictly to userId and threadId."
+    },
+    "/users/{userId}/workspaces/{workspaceId}": {
+      "schema": { "$ref": "#/entities/Workspace" },
+      "description": "Dedicated user workspaces grouping chats and tailored instructions."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/PinnedMemory" },
+      "description": "Pinned user memories synced across devices."
+    },
+    "/users/{userId}/handoffs/{handoffId}": {
+      "schema": { "$ref": "#/entities/DeviceHandoff" },
+      "description": "Cross-device handoff queue owned strictly by userId."
+    },
+    "/users/{userId}/studioItems/{itemId}": {
+      "schema": { "$ref": "#/entities/StudioItem" },
+      "description": "Saved studio work history (slides, documents, meeting notes, research dossiers) owned strictly by userId."
+    },
+    "/users/{userId}/reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/Reminder" },
+      "description": "Gentle check-ins and follow-up reminders owned strictly by userId."
+    },
+    "/users/{userId}/workspaceTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/WorkspaceTask" },
+      "description": "Project task checklists scoped per workspace and owned strictly by userId."
+    },
+    "/sharedItems/{shareId}": {
+      "schema": { "$ref": "#/entities/SharedItem" },
+      "description": "Immutable read-only shared studio snapshots readable by exact ID only (listing disabled) and removable strictly by owner."
+    }
+  }
+}

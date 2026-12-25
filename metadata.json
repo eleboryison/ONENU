@@ -1,0 +1,6 @@
+{
+  "name": "Clearview",
+  "description": "AI chat assistant with live internet search and real-time screen reading for desktop and mobile devices.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
